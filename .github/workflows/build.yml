@@ -1,0 +1,24 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - run: |
+          curl -fLo mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2860/forge-1.12.2-14.23.5.2860-mdk.zip
+          unzip -q mdk.zip -d mdk
+          unzip -q delaps_parasites_1.12.2_src.zip -d project
+          rm -rf mdk/src
+          cp -r project/src mdk/src
+          cd mdk
+          chmod +x gradlew
+          ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: delaps-parasites-jar
+          path: mdk/build/libs/*.jar
